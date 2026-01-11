@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIFRS 16 리스회계처리 계산기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 .icon {
+            font-size: 1.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-group label .hint {
+            font-weight: normal;
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            margin-left: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-container {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .result-box.highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .result-box .label {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            opacity: 0.8;
+        }
+
+        .result-box .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: right;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            position: sticky;
+            top: 0;
+        }
+
+        th:first-child, td:first-child {
+            text-align: center;
+        }
+
+        tr:hover {
+            background: #f5f7fa;
+        }
+
+        .table-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+        }
+
+        .journal-entry {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .journal-entry h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .journal-table {
+            width: 100%;
+        }
+
+        .journal-table td {
+            padding: 8px 15px;
+            border: none;
+        }
+
+        .journal-table .account {
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .journal-table .debit {
+            color: #28a745;
+        }
+
+        .journal-table .credit {
+            color: #dc3545;
+        }
+
+        .journal-table .indent {
+            padding-left: 40px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            background: #dee2e6;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border: 1px solid #b6d4fe;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h4 {
+            color: #0c63e4;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            color: #055160;
+        }
+
+        .info-box li {
+            margin-bottom: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .export-btns {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .export-btns .btn {
+            padding: 8px 20px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-box .value {
+                font-size: 1.2rem;
+            }
+
+            th, td {
+                padding: 8px 10px;
+                font-size: 0.85rem;
+            }
+        }
+
+        .summary-section {
+            margin-top: 30px;
+        }
+
+        .period-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .period-selector label {
+            font-weight: 600;
+        }
+
+        .period-selector select {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>KIFRS 16 리스회계처리 계산기</h1>
+            <p>한국채택국제회계기준 제1116호에 따른 리스부채 및 사용권자산 계산</p>
+        </header>
+
+        <!-- 입력 섹션 -->
+        <div class="card">
+            <h2><span class="icon">📝</span> 리스 정보 입력</h2>
+
+            <div class="info-box">
+                <h4>KIFRS 16 주요 개념</h4>
+                <ul>
+                    <li><strong>리스부채</strong>: 리스개시일 현재 지급되지 않은 리스료의 현재가치</li>
+                    <li><strong>사용권자산</strong>: 리스부채 + 선급리스료 - 리스인센티브 + 리스개설직접원가 + 복구원가</li>
+                    <li><strong>할인율</strong>: 리스의 내재이자율 또는 리스이용자의 증분차입이자율</li>
+                </ul>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>리스개시일 <span class="hint">(필수)</span></label>
+                    <input type="date" id="leaseStartDate" required>
+                </div>
+                <div class="form-group">
+                    <label>리스기간 <span class="hint">(개월, 필수)</span></label>
+                    <input type="number" id="leaseTerm" placeholder="예: 36" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>리스료 지급주기</label>
+                    <select id="paymentFrequency">
+                        <option value="monthly">매월</option>
+                        <option value="quarterly">분기</option>
+                        <option value="semiannual">반기</option>
+                        <option value="annual">연간</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>리스료 지급시점</label>
+                    <select id="paymentTiming">
+                        <option value="end">기말 지급 (후급)</option>
+                        <option value="begin">기초 지급 (선급)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>정기 리스료 <span class="hint">(원, 필수)</span></label>
+                    <input type="number" id="leasePayment" placeholder="예: 1,000,000" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>연간 할인율 <span class="hint">(%, 필수)</span></label>
+                    <input type="number" id="discountRate" placeholder="예: 5.0" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>선급 리스료 <span class="hint">(원, 선택)</span></label>
+                    <input type="number" id="prepaidLease" placeholder="리스개시일 전 지급액" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>리스 인센티브 <span class="hint">(원, 선택)</span></label>
+                    <input type="number" id="leaseIncentive" placeholder="리스제공자로부터 받은 금액" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>리스개설직접원가 <span class="hint">(원, 선택)</span></label>
+                    <input type="number" id="initialDirectCost" placeholder="예: 취득세, 등록세 등" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>복구원가 추정치 <span class="hint">(원, 선택)</span></label>
+                    <input type="number" id="restorationCost" placeholder="리스종료시 복구비용" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>잔존가치보증액 <span class="hint">(원, 선택)</span></label>
+                    <input type="number" id="residualGuarantee" placeholder="지급할 것으로 예상되는 금액" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>매수선택권 행사가격 <span class="hint">(원, 선택)</span></label>
+                    <input type="number" id="purchaseOption" placeholder="행사가 상당히 확실한 경우" min="0" value="0">
+                </div>
+            </div>
+
+            <div class="btn-container">
+                <button class="btn btn-primary" onclick="calculateLease()">계산하기</button>
+                <button class="btn btn-secondary" onclick="resetForm()">초기화</button>
+            </div>
+        </div>
+
+        <!-- 결과 섹션 -->
+        <div id="resultsSection" class="hidden">
+            <!-- 요약 결과 -->
+            <div class="card">
+                <h2><span class="icon">📊</span> 계산 결과 요약</h2>
+                <div class="results-grid">
+                    <div class="result-box highlight">
+                        <div class="label">리스부채 (최초측정)</div>
+                        <div class="value" id="leaseLiabilityResult">-</div>
+                    </div>
+                    <div class="result-box highlight">
+                        <div class="label">사용권자산 (최초측정)</div>
+                        <div class="value" id="rouAssetResult">-</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="label">총 리스료</div>
+                        <div class="value" id="totalPaymentsResult">-</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="label">총 이자비용</div>
+                        <div class="value" id="totalInterestResult">-</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="label">월 감가상각비</div>
+                        <div class="value" id="monthlyDepreciationResult">-</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="label">지급횟수</div>
+                        <div class="value" id="paymentCountResult">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 상세 결과 탭 -->
+            <div class="card">
+                <h2><span class="icon">📋</span> 상세 계산 내역</h2>
+
+                <div class="tabs">
+                    <button class="tab active" onclick="showTab('amortization')">리스부채 상각표</button>
+                    <button class="tab" onclick="showTab('depreciation')">감가상각표</button>
+                    <button class="tab" onclick="showTab('journal')">회계분개</button>
+                    <button class="tab" onclick="showTab('yearly')">연도별 요약</button>
+                </div>
+
+                <!-- 리스부채 상각표 -->
+                <div id="amortization" class="tab-content active">
+                    <div class="export-btns">
+                        <button class="btn btn-secondary" onclick="exportTable('amortizationTable', '리스부채상각표')">Excel 다운로드</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="amortizationTable">
+                            <thead>
+                                <tr>
+                                    <th>회차</th>
+                                    <th>지급일</th>
+                                    <th>기초 리스부채</th>
+                                    <th>이자비용</th>
+                                    <th>리스료 지급</th>
+                                    <th>원금상환</th>
+                                    <th>기말 리스부채</th>
+                                </tr>
+                            </thead>
+                            <tbody id="amortizationBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 감가상각표 -->
+                <div id="depreciation" class="tab-content">
+                    <div class="export-btns">
+                        <button class="btn btn-secondary" onclick="exportTable('depreciationTable', '감가상각표')">Excel 다운로드</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="depreciationTable">
+                            <thead>
+                                <tr>
+                                    <th>회차</th>
+                                    <th>기간</th>
+                                    <th>기초 장부금액</th>
+                                    <th>감가상각비</th>
+                                    <th>기말 장부금액</th>
+                                </tr>
+                            </thead>
+                            <tbody id="depreciationBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 회계분개 -->
+                <div id="journal" class="tab-content">
+                    <div class="period-selector">
+                        <label>회계분개 조회:</label>
+                        <select id="journalPeriod" onchange="showJournalEntries()">
+                            <option value="initial">리스개시일 (최초인식)</option>
+                        </select>
+                    </div>
+                    <div id="journalEntries">
+                    </div>
+                </div>
+
+                <!-- 연도별 요약 -->
+                <div id="yearly" class="tab-content">
+                    <div class="export-btns">
+                        <button class="btn btn-secondary" onclick="exportTable('yearlyTable', '연도별요약')">Excel 다운로드</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="yearlyTable">
+                            <thead>
+                                <tr>
+                                    <th>연도</th>
+                                    <th>이자비용</th>
+                                    <th>감가상각비</th>
+                                    <th>리스료 지급</th>
+                                    <th>기말 리스부채</th>
+                                    <th>기말 사용권자산</th>
+                                </tr>
+                            </thead>
+                            <tbody id="yearlyBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 참고사항 -->
+        <div class="card">
+            <h2><span class="icon">📚</span> KIFRS 16 참고사항</h2>
+            <div class="info-box">
+                <h4>리스부채 최초측정 (문단 26)</h4>
+                <ul>
+                    <li>리스개시일에 지급되지 않은 리스료의 현재가치로 측정</li>
+                    <li>리스료는 리스의 내재이자율로 할인하고, 내재이자율을 쉽게 산정할 수 없는 경우 증분차입이자율 사용</li>
+                </ul>
+            </div>
+            <div class="info-box">
+                <h4>사용권자산 최초측정 (문단 23-24)</h4>
+                <ul>
+                    <li>리스부채의 최초 측정금액</li>
+                    <li>(+) 리스개시일이나 그 전에 지급한 리스료 (받은 리스 인센티브 차감)</li>
+                    <li>(+) 리스이용자가 부담하는 리스개설직접원가</li>
+                    <li>(+) 리스조건에서 요구하는 복구원가의 추정치</li>
+                </ul>
+            </div>
+            <div class="info-box">
+                <h4>후속측정</h4>
+                <ul>
+                    <li><strong>리스부채</strong>: 유효이자율법으로 이자비용 인식, 리스료 지급액 차감</li>
+                    <li><strong>사용권자산</strong>: 원가모형 적용 시 정액법 등으로 감가상각</li>
+                    <li>감가상각 기간: 소유권 이전 또는 매수선택권 행사 예상 시 내용연수, 그 외에는 리스기간과 내용연수 중 짧은 기간</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 전역 변수
+        let calculationResults = null;
+
+        // 숫자 포맷 함수
+        function formatNumber(num) {
+            return Math.round(num).toLocaleString('ko-KR');
+        }
+
+        // 날짜 포맷 함수
+        function formatDate(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        // 월 추가 함수
+        function addMonths(date, months) {
+            const result = new Date(date);
+            result.setMonth(result.getMonth() + months);
+            return result;
+        }
+
+        // 현재가치 계산 함수 (기말지급)
+        function calculatePVOrdinary(payment, rate, periods) {
+            if (rate === 0) return payment * periods;
+            return payment * (1 - Math.pow(1 + rate, -periods)) / rate;
+        }
+
+        // 현재가치 계산 함수 (기초지급)
+        function calculatePVDue(payment, rate, periods) {
+            if (rate === 0) return payment * periods;
+            return payment * (1 - Math.pow(1 + rate, -periods)) / rate * (1 + rate);
+        }
+
+        // 지급주기에 따른 기간 수 계산
+        function getPeriodsAndRate(leaseTerm, paymentFrequency, annualRate) {
+            let monthsPerPeriod, periods, periodRate;
+
+            switch(paymentFrequency) {
+                case 'monthly':
+                    monthsPerPeriod = 1;
+                    periods = leaseTerm;
+                    periodRate = annualRate / 12;
+                    break;
+                case 'quarterly':
+                    monthsPerPeriod = 3;
+                    periods = Math.ceil(leaseTerm / 3);
+                    periodRate = Math.pow(1 + annualRate, 3/12) - 1;
+                    break;
+                case 'semiannual':
+                    monthsPerPeriod = 6;
+                    periods = Math.ceil(leaseTerm / 6);
+                    periodRate = Math.pow(1 + annualRate, 6/12) - 1;
+                    break;
+                case 'annual':
+                    monthsPerPeriod = 12;
+                    periods = Math.ceil(leaseTerm / 12);
+                    periodRate = annualRate;
+                    break;
+            }
+
+            return { monthsPerPeriod, periods, periodRate };
+        }
+
+        // 메인 계산 함수
+        function calculateLease() {
+            // 입력값 가져오기
+            const leaseStartDate = new Date(document.getElementById('leaseStartDate').value);
+            const leaseTerm = parseInt(document.getElementById('leaseTerm').value);
+            const paymentFrequency = document.getElementById('paymentFrequency').value;
+            const paymentTiming = document.getElementById('paymentTiming').value;
+            const leasePayment = parseFloat(document.getElementById('leasePayment').value);
+            const annualRate = parseFloat(document.getElementById('discountRate').value) / 100;
+            const prepaidLease = parseFloat(document.getElementById('prepaidLease').value) || 0;
+            const leaseIncentive = parseFloat(document.getElementById('leaseIncentive').value) || 0;
+            const initialDirectCost = parseFloat(document.getElementById('initialDirectCost').value) || 0;
+            const restorationCost = parseFloat(document.getElementById('restorationCost').value) || 0;
+            const residualGuarantee = parseFloat(document.getElementById('residualGuarantee').value) || 0;
+            const purchaseOption = parseFloat(document.getElementById('purchaseOption').value) || 0;
+
+            // 유효성 검사
+            if (!document.getElementById('leaseStartDate').value || !leaseTerm || !leasePayment || annualRate === undefined) {
+                alert('필수 항목을 모두 입력해주세요.');
+                return;
+            }
+
+            // 기간 및 이자율 계산
+            const { monthsPerPeriod, periods, periodRate } = getPeriodsAndRate(leaseTerm, paymentFrequency, annualRate);
+
+            // 리스부채 계산 (정기 리스료의 현재가치)
+            let leaseLiability;
+            if (paymentTiming === 'begin') {
+                leaseLiability = calculatePVDue(leasePayment, periodRate, periods);
+            } else {
+                leaseLiability = calculatePVOrdinary(leasePayment, periodRate, periods);
+            }
+
+            // 잔존가치보증액의 현재가치 추가
+            if (residualGuarantee > 0) {
+                leaseLiability += residualGuarantee / Math.pow(1 + periodRate, periods);
+            }
+
+            // 매수선택권 행사가격의 현재가치 추가
+            if (purchaseOption > 0) {
+                leaseLiability += purchaseOption / Math.pow(1 + periodRate, periods);
+            }
+
+            // 사용권자산 계산
+            const rouAsset = leaseLiability + prepaidLease - leaseIncentive + initialDirectCost + restorationCost;
+
+            // 총 리스료
+            const totalPayments = leasePayment * periods + residualGuarantee + purchaseOption;
+
+            // 총 이자비용
+            const totalInterest = totalPayments - leaseLiability;
+
+            // 월 감가상각비 (정액법)
+            const monthlyDepreciation = rouAsset / leaseTerm;
+
+            // 상각표 생성
+            const amortizationSchedule = [];
+            let balance = leaseLiability;
+            let currentDate = new Date(leaseStartDate);
+
+            // 기초지급인 경우 첫 회차 처리
+            if (paymentTiming === 'begin') {
+                amortizationSchedule.push({
+                    period: 1,
+                    date: formatDate(currentDate),
+                    openingBalance: balance,
+                    interest: 0,
+                    payment: leasePayment,
+                    principal: leasePayment,
+                    closingBalance: balance - leasePayment
+                });
+                balance -= leasePayment;
+                currentDate = addMonths(currentDate, monthsPerPeriod);
+
+                for (let i = 2; i <= periods; i++) {
+                    const interest = balance * periodRate;
+                    const principal = leasePayment - interest;
+                    const newBalance = balance + interest - leasePayment;
+
+                    amortizationSchedule.push({
+                        period: i,
+                        date: formatDate(currentDate),
+                        openingBalance: balance,
+                        interest: interest,
+                        payment: leasePayment,
+                        principal: principal,
+                        closingBalance: Math.max(0, newBalance)
+                    });
+
+                    balance = Math.max(0, newBalance);
+                    currentDate = addMonths(currentDate, monthsPerPeriod);
+                }
+            } else {
+                // 기말지급
+                for (let i = 1; i <= periods; i++) {
+                    currentDate = addMonths(currentDate, monthsPerPeriod);
+                    const interest = balance * periodRate;
+                    let payment = leasePayment;
+
+                    // 마지막 회차에 잔존가치보증액과 매수선택권 추가
+                    if (i === periods) {
+                        payment += residualGuarantee + purchaseOption;
+                    }
+
+                    const principal = payment - interest;
+                    const newBalance = balance + interest - payment;
+
+                    amortizationSchedule.push({
+                        period: i,
+                        date: formatDate(currentDate),
+                        openingBalance: balance,
+                        interest: interest,
+                        payment: payment,
+                        principal: principal,
+                        closingBalance: Math.max(0, newBalance)
+                    });
+
+                    balance = Math.max(0, newBalance);
+                }
+            }
+
+            // 감가상각표 생성
+            const depreciationSchedule = [];
+            let rouBalance = rouAsset;
+            let depDate = new Date(leaseStartDate);
+
+            for (let i = 1; i <= leaseTerm; i++) {
+                const depreciation = monthlyDepreciation;
+                const newBalance = rouBalance - depreciation;
+
+                depreciationSchedule.push({
+                    period: i,
+                    date: formatDate(depDate) + ' ~ ' + formatDate(addMonths(depDate, 1)),
+                    openingBalance: rouBalance,
+                    depreciation: depreciation,
+                    closingBalance: Math.max(0, newBalance)
+                });
+
+                rouBalance = Math.max(0, newBalance);
+                depDate = addMonths(depDate, 1);
+            }
+
+            // 연도별 요약 생성
+            const yearlySummary = [];
+            const startYear = leaseStartDate.getFullYear();
+            const endDate = addMonths(leaseStartDate, leaseTerm);
+            const endYear = endDate.getFullYear();
+
+            for (let year = startYear; year <= endYear; year++) {
+                let yearlyInterest = 0;
+                let yearlyDepreciation = 0;
+                let yearlyPayments = 0;
+                let endingLiability = 0;
+                let endingAsset = 0;
+
+                // 해당 연도의 이자비용과 리스료 합계
+                amortizationSchedule.forEach(item => {
+                    const itemYear = new Date(item.date).getFullYear();
+                    if (itemYear === year) {
+                        yearlyInterest += item.interest;
+                        yearlyPayments += item.payment;
+                    }
+                    if (itemYear <= year) {
+                        endingLiability = item.closingBalance;
+                    }
+                });
+
+                // 해당 연도의 감가상각비 합계
+                depreciationSchedule.forEach(item => {
+                    const periodStart = item.date.split(' ~ ')[0];
+                    const itemYear = new Date(periodStart).getFullYear();
+                    if (itemYear === year) {
+                        yearlyDepreciation += item.depreciation;
+                    }
+                    if (itemYear <= year) {
+                        endingAsset = item.closingBalance;
+                    }
+                });
+
+                if (yearlyInterest > 0 || yearlyDepreciation > 0 || yearlyPayments > 0) {
+                    yearlySummary.push({
+                        year: year,
+                        interest: yearlyInterest,
+                        depreciation: yearlyDepreciation,
+                        payments: yearlyPayments,
+                        endingLiability: endingLiability,
+                        endingAsset: endingAsset
+                    });
+                }
+            }
+
+            // 결과 저장
+            calculationResults = {
+                leaseStartDate: leaseStartDate,
+                leaseTerm: leaseTerm,
+                leasePayment: leasePayment,
+                periodRate: periodRate,
+                annualRate: annualRate,
+                leaseLiability: leaseLiability,
+                rouAsset: rouAsset,
+                totalPayments: totalPayments,
+                totalInterest: totalInterest,
+                monthlyDepreciation: monthlyDepreciation,
+                periods: periods,
+                monthsPerPeriod: monthsPerPeriod,
+                paymentTiming: paymentTiming,
+                prepaidLease: prepaidLease,
+                leaseIncentive: leaseIncentive,
+                initialDirectCost: initialDirectCost,
+                restorationCost: restorationCost,
+                amortizationSchedule: amortizationSchedule,
+                depreciationSchedule: depreciationSchedule,
+                yearlySummary: yearlySummary
+            };
+
+            // 결과 표시
+            displayResults();
+        }
+
+        // 결과 표시 함수
+        function displayResults() {
+            const r = calculationResults;
+
+            // 요약 결과
+            document.getElementById('leaseLiabilityResult').textContent = formatNumber(r.leaseLiability) + '원';
+            document.getElementById('rouAssetResult').textContent = formatNumber(r.rouAsset) + '원';
+            document.getElementById('totalPaymentsResult').textContent = formatNumber(r.totalPayments) + '원';
+            document.getElementById('totalInterestResult').textContent = formatNumber(r.totalInterest) + '원';
+            document.getElementById('monthlyDepreciationResult').textContent = formatNumber(r.monthlyDepreciation) + '원';
+            document.getElementById('paymentCountResult').textContent = r.periods + '회';
+
+            // 상각표 표시
+            const amortBody = document.getElementById('amortizationBody');
+            amortBody.innerHTML = '';
+            r.amortizationSchedule.forEach(item => {
+                const row = `<tr>
+                    <td>${item.period}</td>
+                    <td>${item.date}</td>
+                    <td>${formatNumber(item.openingBalance)}</td>
+                    <td>${formatNumber(item.interest)}</td>
+                    <td>${formatNumber(item.payment)}</td>
+                    <td>${formatNumber(item.principal)}</td>
+                    <td>${formatNumber(item.closingBalance)}</td>
+                </tr>`;
+                amortBody.innerHTML += row;
+            });
+
+            // 감가상각표 표시
+            const depBody = document.getElementById('depreciationBody');
+            depBody.innerHTML = '';
+            r.depreciationSchedule.forEach(item => {
+                const row = `<tr>
+                    <td>${item.period}</td>
+                    <td>${item.date}</td>
+                    <td>${formatNumber(item.openingBalance)}</td>
+                    <td>${formatNumber(item.depreciation)}</td>
+                    <td>${formatNumber(item.closingBalance)}</td>
+                </tr>`;
+                depBody.innerHTML += row;
+            });
+
+            // 연도별 요약 표시
+            const yearlyBody = document.getElementById('yearlyBody');
+            yearlyBody.innerHTML = '';
+            r.yearlySummary.forEach(item => {
+                const row = `<tr>
+                    <td>${item.year}년</td>
+                    <td>${formatNumber(item.interest)}</td>
+                    <td>${formatNumber(item.depreciation)}</td>
+                    <td>${formatNumber(item.payments)}</td>
+                    <td>${formatNumber(item.endingLiability)}</td>
+                    <td>${formatNumber(item.endingAsset)}</td>
+                </tr>`;
+                yearlyBody.innerHTML += row;
+            });
+
+            // 회계분개 기간 선택 옵션 업데이트
+            const journalPeriod = document.getElementById('journalPeriod');
+            journalPeriod.innerHTML = '<option value="initial">리스개시일 (최초인식)</option>';
+            r.amortizationSchedule.forEach(item => {
+                journalPeriod.innerHTML += `<option value="${item.period}">${item.period}회차 (${item.date})</option>`;
+            });
+
+            // 최초인식 분개 표시
+            showJournalEntries();
+
+            // 결과 섹션 표시
+            document.getElementById('resultsSection').classList.remove('hidden');
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 회계분개 표시 함수
+        function showJournalEntries() {
+            const r = calculationResults;
+            const period = document.getElementById('journalPeriod').value;
+            const journalDiv = document.getElementById('journalEntries');
+            journalDiv.innerHTML = '';
+
+            if (period === 'initial') {
+                // 최초인식 분개
+                let html = `
+                    <div class="journal-entry">
+                        <h4>1. 리스개시일 - 사용권자산 및 리스부채 인식</h4>
+                        <table class="journal-table">
+                            <tr>
+                                <td class="account">(차) 사용권자산</td>
+                                <td class="debit">${formatNumber(r.rouAsset)}</td>
+                                <td></td>
+                            </tr>`;
+
+                if (r.leaseIncentive > 0) {
+                    html += `
+                            <tr>
+                                <td class="account">(차) 현금 (리스인센티브)</td>
+                                <td class="debit">${formatNumber(r.leaseIncentive)}</td>
+                                <td></td>
+                            </tr>`;
+                }
+
+                html += `
+                            <tr>
+                                <td class="account indent">(대) 리스부채</td>
+                                <td></td>
+                                <td class="credit">${formatNumber(r.leaseLiability)}</td>
+                            </tr>`;
+
+                if (r.prepaidLease > 0) {
+                    html += `
+                            <tr>
+                                <td class="account indent">(대) 현금 (선급리스료)</td>
+                                <td></td>
+                                <td class="credit">${formatNumber(r.prepaidLease)}</td>
+                            </tr>`;
+                }
+
+                if (r.initialDirectCost > 0) {
+                    html += `
+                            <tr>
+                                <td class="account indent">(대) 현금 (리스개설직접원가)</td>
+                                <td></td>
+                                <td class="credit">${formatNumber(r.initialDirectCost)}</td>
+                            </tr>`;
+                }
+
+                if (r.restorationCost > 0) {
+                    html += `
+                            <tr>
+                                <td class="account indent">(대) 복구충당부채</td>
+                                <td></td>
+                                <td class="credit">${formatNumber(r.restorationCost)}</td>
+                            </tr>`;
+                }
+
+                html += `
+                        </table>
+                    </div>`;
+
+                journalDiv.innerHTML = html;
+
+            } else {
+                // 해당 기간 분개
+                const periodNum = parseInt(period);
+                const item = r.amortizationSchedule[periodNum - 1];
+                const depItem = r.depreciationSchedule.find(d => {
+                    const depMonth = new Date(d.date.split(' ~ ')[0]).getMonth();
+                    const itemMonth = new Date(item.date).getMonth();
+                    return depMonth === itemMonth;
+                }) || r.depreciationSchedule[0];
+
+                let html = '';
+
+                // 이자비용 인식 (이자가 있는 경우)
+                if (item.interest > 0) {
+                    html += `
+                        <div class="journal-entry">
+                            <h4>1. 이자비용 인식</h4>
+                            <table class="journal-table">
+                                <tr>
+                                    <td class="account">(차) 이자비용</td>
+                                    <td class="debit">${formatNumber(item.interest)}</td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td class="account indent">(대) 리스부채</td>
+                                    <td></td>
+                                    <td class="credit">${formatNumber(item.interest)}</td>
+                                </tr>
+                            </table>
+                        </div>`;
+                }
+
+                // 리스료 지급
+                html += `
+                    <div class="journal-entry">
+                        <h4>${item.interest > 0 ? '2' : '1'}. 리스료 지급</h4>
+                        <table class="journal-table">
+                            <tr>
+                                <td class="account">(차) 리스부채</td>
+                                <td class="debit">${formatNumber(item.payment)}</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td class="account indent">(대) 현금</td>
+                                <td></td>
+                                <td class="credit">${formatNumber(item.payment)}</td>
+                            </tr>
+                        </table>
+                    </div>`;
+
+                // 감가상각
+                const depAmount = r.monthlyDepreciation * r.monthsPerPeriod;
+                html += `
+                    <div class="journal-entry">
+                        <h4>${item.interest > 0 ? '3' : '2'}. 감가상각비 인식</h4>
+                        <table class="journal-table">
+                            <tr>
+                                <td class="account">(차) 감가상각비</td>
+                                <td class="debit">${formatNumber(depAmount)}</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td class="account indent">(대) 사용권자산감가상각누계액</td>
+                                <td></td>
+                                <td class="credit">${formatNumber(depAmount)}</td>
+                            </tr>
+                        </table>
+                    </div>`;
+
+                journalDiv.innerHTML = html;
+            }
+        }
+
+        // 탭 전환 함수
+        function showTab(tabId) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            document.querySelector(`[onclick="showTab('${tabId}')"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // 폼 초기화 함수
+        function resetForm() {
+            document.getElementById('leaseStartDate').value = '';
+            document.getElementById('leaseTerm').value = '';
+            document.getElementById('paymentFrequency').value = 'monthly';
+            document.getElementById('paymentTiming').value = 'end';
+            document.getElementById('leasePayment').value = '';
+            document.getElementById('discountRate').value = '';
+            document.getElementById('prepaidLease').value = '0';
+            document.getElementById('leaseIncentive').value = '0';
+            document.getElementById('initialDirectCost').value = '0';
+            document.getElementById('restorationCost').value = '0';
+            document.getElementById('residualGuarantee').value = '0';
+            document.getElementById('purchaseOption').value = '0';
+            document.getElementById('resultsSection').classList.add('hidden');
+            calculationResults = null;
+        }
+
+        // 엑셀 다운로드 함수
+        function exportTable(tableId, fileName) {
+            const table = document.getElementById(tableId);
+            let csv = [];
+
+            // 헤더
+            const headers = [];
+            table.querySelectorAll('thead th').forEach(th => {
+                headers.push(th.textContent);
+            });
+            csv.push(headers.join(','));
+
+            // 데이터
+            table.querySelectorAll('tbody tr').forEach(tr => {
+                const row = [];
+                tr.querySelectorAll('td').forEach(td => {
+                    row.push('"' + td.textContent.replace(/,/g, '') + '"');
+                });
+                csv.push(row.join(','));
+            });
+
+            // BOM 추가 (한글 인코딩)
+            const BOM = '\uFEFF';
+            const csvContent = BOM + csv.join('\n');
+
+            // 다운로드
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName + '_' + new Date().toISOString().split('T')[0] + '.csv';
+            link.click();
+        }
+
+        // 페이지 로드 시 오늘 날짜 설정
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('leaseStartDate').value = today;
+        });
+    </script>
+</body>
+</html>
